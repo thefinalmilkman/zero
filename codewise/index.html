@@ -6,14 +6,22 @@
 <meta name="theme-color" content="#0c0d12">
 <meta name="description" content="Free, offline check-engine code decoder. Type one code or all of them at once — get what it means, whether it's safe to drive, an honest repair cost + DIY difficulty, the likely causes, and what to check first. Or describe the symptom. Works on any car, 1996+. Now decodes manufacturer-specific (P1) codes for 14 brands incl. Ford, GM, Toyota, Honda, VW/Audi, BMW.">
 <title>Codewise — what's my check-engine code?</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Codewise — what's my check-engine code?">
+<meta property="og:description" content="Type a code or a symptom — plain-English meaning, a safe-to-drive verdict, honest repair cost, likely causes, and what to check first. Free, offline, no tracking.">
+<meta property="og:url" content="https://thefinalmilkman.github.io/zero/codewise/">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c11'/%3E%3Ctext x='32' y='43' font-family='sans-serif' font-size='28' font-weight='800' fill='%23b3a7ff' text-anchor='middle'%3ECW%3C/text%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#0b0c11; --panel:#14161d; --panel2:#1b1e27; --line:#272b36; --ink:#e7e9f0; --dim:#8a8fa0; --faint:#5c6172;
+    --bg:#0b0c11; --panel:#14161d; --panel2:#1b1e27; --line:#272b36; --ink:#e7e9f0; --dim:#8a8fa0; --faint:#7f8699;
     --accent:#8a7bf0; --accent2:#b3a7ff; --safe:#48c97a; --caution:#e6a93f; --stop:#ef5d76;
   }
   *{box-sizing:border-box}
+  button{font-family:inherit;-webkit-appearance:none;appearance:none}
+  .chip:focus-visible,.row:focus-visible,.rel:focus-visible,.mrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   html,body{margin:0;height:100%}
-  body{background:radial-gradient(1100px 700px at 50% -8%, #191a2b 0%, var(--bg) 60%) fixed; color:var(--ink);
+  body{background:radial-gradient(1100px 700px at 50% -8%, #191a2b 0%, var(--bg) 60%) fixed, var(--bg); color:var(--ink);
        font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;}
   a{color:inherit}
   .wrap{max-width:760px;margin:0 auto;padding:26px 18px 80px}
@@ -30,14 +38,14 @@
   .search svg{position:absolute;left:17px;top:26px;width:20px;height:20px;color:var(--faint)}
   .hint{color:var(--faint);font-size:12.5px;text-align:center;margin-top:9px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
-  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:600 13px ui-monospace,monospace;
-    letter-spacing:.5px;cursor:pointer;color:var(--dim);transition:.12s}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:600 13px ui-monospace,monospace;
+    letter-spacing:.5px;cursor:pointer;color:var(--dim);transition:.12s;min-height:44px;display:inline-flex;align-items:center}
   .chip:hover{border-color:var(--accent);color:var(--ink)}
   .chip.sym{font-family:inherit;letter-spacing:.2px;font-weight:500}
   .lbl{text-align:center;color:var(--faint);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin:18px 0 2px}
   .list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
   .row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;
-    padding:12px 14px;cursor:pointer;transition:.12s}
+    padding:13px 14px;cursor:pointer;transition:.12s;width:100%;text-align:left;font:inherit;color:var(--ink);min-height:48px}
   .row:hover{border-color:var(--accent);transform:translateY(-1px)}
   .row .c{font:700 15px ui-monospace,monospace;letter-spacing:.5px;min-width:62px}
   .row .t{color:var(--dim);font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -79,15 +87,16 @@
   .seg .l{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
   .seg .v{font-size:12.5px;color:var(--dim);margin-top:4px}
   .related{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;padding-bottom:6px}
-  .rel{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:700 13px ui-monospace,monospace;
-    letter-spacing:.5px;cursor:pointer;color:var(--dim);transition:.12s}
+  .rel{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:700 13px ui-monospace,monospace;
+    letter-spacing:.5px;cursor:pointer;color:var(--dim);transition:.12s;min-height:44px;display:inline-flex;align-items:center}
   .rel:hover{border-color:var(--accent);color:var(--ink)}
   .bottom{padding:6px 22px 20px}
   /* multi-code combined view */
   .mhead{padding:20px 22px 6px}
   .mhead .mt{font:800 19px sans-serif}
   .mhead .ms{color:var(--dim);font-size:13px;margin-top:3px}
-  .mrow{display:flex;align-items:center;gap:11px;padding:11px 22px;border-top:1px solid var(--line);cursor:pointer}
+  .mrow{display:flex;align-items:center;gap:11px;padding:12px 22px;border-top:1px solid var(--line);cursor:pointer;width:100%;
+    text-align:left;font:inherit;color:var(--ink);background:none;border-right:0;border-bottom:0;border-left:0;min-height:48px}
   .mrow:hover{background:var(--panel2)}
   .mrow .badge{font:800 10px/1 sans-serif;letter-spacing:.8px;padding:5px 8px;border-radius:6px;color:#0b0c11;flex:none;min-width:62px;text-align:center}
   .mrow .mc{font:700 14px ui-monospace,monospace;min-width:58px}
@@ -102,31 +111,67 @@
   .note b{color:var(--dim)}
   .miss{color:var(--dim);font-size:14px;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
   .makebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 2px 2px;font-size:12.5px;color:var(--dim)}
-  .makebar select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 10px;font:600 13px sans-serif;outline:none;cursor:pointer}
+  .makebar select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font:600 13px sans-serif;outline:none;cursor:pointer;min-height:44px}
   .makebar select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,123,240,.15)}
   .brandtag{font:700 12px sans-serif;letter-spacing:.3px;color:#0b0c11;background:var(--accent2);padding:3px 9px;border-radius:7px;vertical-align:middle;margin-left:8px}
+  .mcause{display:inline-block;margin-left:8px;font:700 10.5px sans-serif;letter-spacing:.5px;text-transform:uppercase;color:var(--accent2);background:rgba(138,123,240,.12);border:1px solid rgba(138,123,240,.3);border-radius:6px;padding:2px 7px;vertical-align:1px}
+  details.tech{margin:0 22px;border-top:1px solid var(--line);padding:2px 0 4px}
+  details.tech summary{cursor:pointer;font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);font-weight:700;padding:14px 0;list-style:none}
+  details.tech summary::-webkit-details-marker{display:none}
+  details.tech summary::after{content:'+';float:right;color:var(--accent2);font:700 14px ui-monospace,monospace}
+  details.tech[open] summary::after{content:'\2013'}
+  details.tech summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .triage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 22px 4px;padding:12px 14px;border-radius:12px;border:1px solid;font-size:13.5px;color:var(--dim)}
+  .triage .tcount{font:800 11px ui-monospace,monospace;letter-spacing:.5px;padding:4px 9px;border-radius:7px;color:#0b0c11}
+  .triage .tfix b{color:var(--ink)}
+  /* print = the "show your mechanic" report: white paper, dark ink, no interactive chrome */
+  @media print{
+    body{background:#fff;color:#14161d}
+    .search,.makebar,.hint,.chips,.lbl,.note,header .tag{display:none!important}
+    .wrap{padding:0;max-width:100%}
+    header{padding:0 0 8px;text-align:left}
+    .card{border:1px solid #bbb;box-shadow:none;animation:none;background:#fff;break-inside:avoid}
+    .code,.ttl,.sec p,ol.causes li,.check,.prio .pd,.prio .pt,.mhead .mt,.mhead .ms,.triage,.seg .v,.seg .k,.costcell .v,.sym,.rel,.mtt,.mc{color:#14161d!important}
+    .sec h3,details.tech summary,.costnote,.costcell .l,.seg .l{color:#555!important}
+    .costcell,.seg,.sym{background:#f4f4f6;border-color:#ccc}
+    .check{background:#f0eefc;border-color:#999;color:#14161d}
+    .verdict{background:#fff!important}
+    .verdict .vtxt,.verdict .vtxt b{color:#14161d!important}
+    ol.causes li{border-color:#ddd}
+    ol.causes li::before{background:#f4f4f6;border-color:#ccc;color:#5a4ed0}
+    .triage{border-color:#999!important;background:#fff!important}
+    .mrow{border-color:#ddd}
+    .synth{background:#f4f3fd;border-color:#bbb}
+    .synth h3{color:#5a4ed0}
+    details.tech{border-color:#ddd}
+    .mcause{color:#5a4ed0;border-color:#5a4ed0;background:#efedfb}
+    .brandtag{background:#ddd;color:#14161d}
+    .rel{background:#f4f4f6;border-color:#ccc}
+  }
 </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div class="mark">Code<b>wise</b></div>
-      <div class="tag">type a code or symptom — now with manufacturer-specific (P1) codes for every brand</div>
+      <div class="tag">type a code or symptom — with manufacturer-specific (P1) codes for 14 brands</div>
     </header>
 
-    <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input id="q" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="P0420  ·  or paste several: P0171 P0174 P0300  ·  or &ldquo;rough idle&rdquo;">
+    <div class="search" role="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="q" aria-label="Type a trouble code or a symptom" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="P0420  ·  or paste several: P0171 P0174 P0300  ·  or &ldquo;rough idle&rdquo;">
     </div>
-    <div class="makebar"><span>Your make <span style="color:var(--faint)">— sharpens P1 / manufacturer codes</span></span><select id="make"><option value="">Any / not sure</option></select></div>
+    <div class="makebar"><label for="make">Your make <span style="color:var(--faint)">— sharpens P1 / manufacturer codes</span></label><select id="make"><option value="">Any / not sure</option></select></div>
     <div class="hint" id="hint">Works on any car, 1996+. <b id="ccount"></b> codes — generic <b>and</b> manufacturer-specific (P1) across 14 brands — plus it structurally decodes <b>any</b> valid code. Paste several for the combined story.</div>
 
+    <div class="lbl" id="recentlbl" style="display:none">Recent lookups</div>
+    <div class="chips" id="recent"></div>
     <div class="lbl">Common codes</div>
     <div class="chips" id="chips"></div>
     <div class="lbl">Or pick a symptom</div>
     <div class="chips" id="symchips"></div>
 
-    <div id="out"></div>
+    <div id="out" aria-live="polite"></div>
 
     <div class="note">
       A code is a <b>direction, not a verdict</b>. Read the freeze frame, test before you replace, and fix the cause — not the light.
@@ -162,19 +207,29 @@ function anatomy(code){
   return { L, sys:SYS[L], kind:KIND[d2], fam:(L==='P')?FAM[d3]:null, d3, full:code.trim().toUpperCase() };
 }
 function isCode(v){ return /^[PBCU][0-3][0-9A-F][0-9A-F]{2}$/.test(v); }
-function findCodes(s){ return (s.toUpperCase().match(/[PBCU][0-3][0-9A-F]{3}/g)||[]).filter(isCode); }
+function findCodes(s){ return [...new Set((s.toUpperCase().match(/[PBCU][0-3][0-9A-F]{3}/g)||[]).filter(isCode))]; }
 
 const out=document.getElementById('out'), q=document.getElementById('q'), chipsEl=document.getElementById('chips'),
-      symEl=document.getElementById('symchips'), hint=document.getElementById('hint');
-document.getElementById('ccount').textContent = (Object.keys(DTC).length + Object.keys(MFR).length);
+      symEl=document.getElementById('symchips');
+const TOTALCODES=Object.keys(DTC).length+Object.keys(MFR).length-Object.keys(MFR).filter(c=>DTC[c]).length; // unique — 4 codes live in both tables
+document.getElementById('ccount').textContent = TOTALCODES;
 const COMMON=["P0420","P0300","P1259","P0171","P1133","P0455","P0128","P0700"];
 const SYMS=["won't start","rough idle","shakes / misfire","smells like gas","overheating","no power","poor mpg","check engine flashing"];
-COMMON.forEach(c=>{const el=document.createElement('span');el.className='chip';el.textContent=c;el.onclick=()=>{q.value=c;route(c);};chipsEl.appendChild(el);});
-SYMS.forEach(s=>{const el=document.createElement('span');el.className='chip sym';el.textContent=s;el.onclick=()=>{q.value=s;route(s);};symEl.appendChild(el);});
+COMMON.forEach(c=>{const el=document.createElement('button');el.type='button';el.className='chip';el.textContent=c;el.onclick=()=>{q.value=c;route(c);};chipsEl.appendChild(el);});
+SYMS.forEach(s=>{const el=document.createElement('button');el.type='button';el.className='chip sym';el.textContent=s;el.onclick=()=>{q.value=s;route(s);};symEl.appendChild(el);});
+
+// recent-lookups logbook (localStorage, offline-friendly)
+const recentEl=document.getElementById('recent'), recentLbl=document.getElementById('recentlbl');
+function renderRecent(){ try{const r=JSON.parse(localStorage.getItem('codewise.recent')||'[]');
+  recentEl.innerHTML=''; recentLbl.style.display=r.length?'':'none';
+  r.slice(0,6).forEach(x=>{const el=document.createElement('button');el.type='button';el.className='chip';el.textContent=x;el.onclick=()=>{q.value=x;route(x);};recentEl.appendChild(el);});
+}catch(e){} }
+function addRecent(x){ try{let r=JSON.parse(localStorage.getItem('codewise.recent')||'[]');r=r.filter(y=>y!==x);r.unshift(x);localStorage.setItem('codewise.recent',JSON.stringify(r.slice(0,6)));renderRecent();}catch(e){} }
+renderRecent();
 
 function sevPill(s){const v=SEV[s]||SEV.caution;return '<span class="badge" style="background:'+v[1]+'">'+v[0]+'</span>';}
 function esc(t){return (t||'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));}
-function wrench(n){let h='';for(let i=1;i<=5;i++)h+='<span class="'+(i<=n?'on':'off')+'">🔧</span>';return h;}
+function wrench(n){let h='';for(let i=1;i<=5;i++)h+='<span class="'+(i<=n?'on':'off')+'">🔧</span>';return '<span aria-hidden="true">'+h+'</span>';}
 
 function costHtml(e){
   if(!e.cost||!e.cost.p) return '';
@@ -193,15 +248,15 @@ function codeCard(code){
     (a.fam?'<div class="seg"><div class="k">'+a.d3+'</div><div class="l">Subsystem</div><div class="v">'+a.fam+'</div></div>':'')+'</div>';
   let body;
   if(e){
-    body='<div class="verdict" style="border-color:'+sev[1]+'55;background:'+sev[1]+'12">'+sevPill(e.s)+
-      '<div class="vtxt"><b style="color:'+sev[1]+'">Is it safe to drive?</b> — '+esc(e.d)+'</div></div>'+
-      '<div class="sec"><h3>What it means</h3><p>'+esc(e.m)+'</p></div>'+
+    body='<div class="sec"><h3>What it means</h3><p>'+esc(e.m)+'</p></div>'+
+      '<div class="sec"><div class="verdict" style="border-color:'+sev[1]+'55;background:'+sev[1]+'12;margin:14px 0 4px">'+sevPill(e.s)+
+      '<div class="vtxt"><b style="color:'+sev[1]+'">Is it safe to drive?</b> — '+esc(e.d)+'</div></div></div>'+
       costHtml(e)+
-      '<div class="sec"><h3>Most likely causes (in order)</h3><ol class="causes">'+e.c.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>'+
+      '<div class="sec"><h3>Most likely causes (in order)</h3><ol class="causes">'+e.c.map((x,i)=>'<li>'+esc(x)+(i===0?'<span class="mcause">most common</span>':'')+'</li>').join('')+'</ol></div>'+
       '<div class="sec"><h3>Symptoms you might notice</h3><div class="syms">'+e.y.map(x=>'<span class="sym">'+esc(x)+'</span>').join('')+'</div></div>'+
       '<div class="sec"><h3>What to check first</h3><div class="check">'+esc(e.ck)+'</div></div>'+
-      '<div class="sec"><h3>Code anatomy</h3>'+anatHtml+'</div>'+
-      (e.r&&e.r.length?'<div class="sec"><h3>Related codes</h3><div class="related">'+e.r.map(c=>'<span class="rel" data-c="'+c+'">'+c+'</span>').join('')+'</div></div>':'');
+      '<details class="tech"><summary>Code anatomy — how the digits read</summary>'+anatHtml+'</details>'+
+      (e.r&&e.r.length?'<div class="sec"><h3>Related codes</h3><div class="related">'+e.r.map(c=>'<button type="button" class="rel" data-c="'+c+'">'+c+'</button>').join('')+'</div></div>':'');
   } else {
     body='<div class="verdict" style="border-color:var(--accent)55;background:rgba(138,123,240,.08)">'+
       '<span class="badge" style="background:var(--accent)">DECODED</span>'+
@@ -226,20 +281,20 @@ function mfrDetail(code,brand){
   const e=MFR[code][brand], a=anatomy(code), sev=SEV[e.s]||SEV.caution, accent=sev[1];
   const dtext=(SEV[e.s]||SEV.caution)[2];
   const src=e.src?'<div class="costnote" style="margin-top:8px">Source: '+esc(e.src)+(e.rate==='uncertain'?' · <span style="color:var(--caution)">community-reported for this make — verify against the brand\'s service info</span>':'')+'</div>':'';
-  const body='<div class="verdict" style="border-color:'+sev[1]+'55;background:'+sev[1]+'12">'+sevPill(e.s)+
-    '<div class="vtxt"><b style="color:'+sev[1]+'">Is it safe to drive?</b> — '+esc(dtext)+'</div></div>'+
-    '<div class="sec"><h3>On '+esc(brandName(brand))+', this means</h3><p>'+esc(e.m)+'</p></div>'+
+  const body='<div class="sec"><h3>On '+esc(brandName(brand))+', this means</h3><p>'+esc(e.m)+'</p></div>'+
+    '<div class="sec"><div class="verdict" style="border-color:'+sev[1]+'55;background:'+sev[1]+'12;margin:14px 0 4px">'+sevPill(e.s)+
+    '<div class="vtxt"><b style="color:'+sev[1]+'">Is it safe to drive?</b> — '+esc(dtext)+'</div></div></div>'+
     costHtml(e)+
-    '<div class="sec"><h3>Most likely causes (in order)</h3><ol class="causes">'+(e.c||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>'+
+    '<div class="sec"><h3>Most likely causes (in order)</h3><ol class="causes">'+(e.c||[]).map((x,i)=>'<li>'+esc(x)+(i===0?'<span class="mcause">most common</span>':'')+'</li>').join('')+'</ol></div>'+
     ((e.sym&&e.sym.length)?'<div class="sec"><h3>Symptoms you might notice</h3><div class="syms">'+e.sym.map(x=>'<span class="sym">'+esc(x)+'</span>').join('')+'</div></div>':'')+
     '<div class="sec"><h3>What to check first</h3><div class="check">'+esc(e.ck)+'</div></div>'+
-    '<div class="sec"><h3>Code anatomy</h3>'+anatHtmlFor(a)+src+'</div>'+
-    ((e.r&&e.r.length)?'<div class="sec"><h3>Related codes</h3><div class="related">'+e.r.map(c=>'<span class="rel" data-c="'+c+'">'+esc(c)+'</span>').join('')+'</div></div>':'');
+    '<details class="tech"><summary>Code anatomy — how the digits read</summary>'+anatHtmlFor(a)+src+'</details>'+
+    ((e.r&&e.r.length)?'<div class="sec"><h3>Related codes</h3><div class="related">'+e.r.map(c=>'<button type="button" class="rel" data-c="'+c+'">'+esc(c)+'</button>').join('')+'</div></div>':'');
   const others=Object.keys(MFR[code]).filter(b=>b!==brand);
-  const oth=others.length?'<div class="sec"><h3>Same number, other makes</h3><div class="related">'+others.map(b=>'<span class="rel" data-mfr="'+code+'|'+b+'">'+esc(brandName(b))+'</span>').join('')+'</div></div>':'';
+  const oth=others.length?'<div class="sec"><h3>Same number, other makes</h3><div class="related">'+others.map(b=>'<button type="button" class="rel" data-mfr="'+code+'|'+b+'">'+esc(brandName(b))+'</button>').join('')+'</div></div>':'';
   return '<div class="card"><div class="top" style="border-left-color:'+accent+'"><div class="code">'+a.full+' <span class="brandtag">'+esc(brandName(brand))+'</span></div><div class="ttl">'+esc(e.t)+'</div></div>'+body+oth+'<div class="bottom"></div></div>';
 }
-function mfrRows(code){return Object.keys(MFR[code]).map(b=>{const e=MFR[code][b],v=SEV[e.s]||SEV.caution;return '<div class="mrow" data-mfr="'+code+'|'+b+'"><span class="badge" style="background:'+v[1]+'">'+esc(brandName(b))+'</span><span class="mtt">'+esc(e.t)+'</span></div>';}).join('');}
+function mfrRows(code){return Object.keys(MFR[code]).map(b=>{const e=MFR[code][b],v=SEV[e.s]||SEV.caution;return '<button type="button" class="mrow" data-mfr="'+code+'|'+b+'"><span class="badge" style="background:'+v[1]+'">'+esc(brandName(b))+'</span><span class="mtt">'+esc(e.t)+'</span></button>';}).join('');}
 function mfrCard(code){
   const brands=MFR[code], keys=Object.keys(brands), a=anatomy(code);
   if(MAKE&&brands[MAKE]) return mfrDetail(code,MAKE);
@@ -290,9 +345,16 @@ function multiCard(codes){
   const worst=known.reduce((w,c)=>{const r=SEVRANK[DTC[c].s]||2;return r>w?r:w;},0);
   const worstName=worst===3?'stop':worst===1?'safe':'caution';
   const ws=SEV[worstName];
-  const rows=codes.slice().sort((a,b)=>((SEVRANK[(DTC[b]||{}).s]||0)-(SEVRANK[(DTC[a]||{}).s]||0)))
+  const sorted=codes.slice().sort((a,b)=>((SEVRANK[(DTC[b]||{}).s]||0)-(SEVRANK[(DTC[a]||{}).s]||0)));
+  const counts={stop:0,caution:0,safe:0}; known.forEach(c=>{const s=DTC[c].s; counts[(s in counts)?s:'caution']++;});
+  const triage='<div class="triage" style="border-color:'+ws[1]+'55;background:'+ws[1]+'12">'+
+    (counts.stop?'<span class="tcount" style="background:var(--stop)">'+counts.stop+' STOP</span>':'')+
+    (counts.caution?'<span class="tcount" style="background:var(--caution)">'+counts.caution+' CAUTION</span>':'')+
+    (counts.safe?'<span class="tcount" style="background:var(--safe)">'+counts.safe+' SAFE</span>':'')+
+    '<span class="tfix">— start with <b>'+sorted[0]+'</b>'+(DTC[sorted[0]]?', the most severe here':'')+'</span></div>';
+  const rows=sorted
     .map(c=>{const e=DTC[c];const v=e?(SEV[e.s]||SEV.caution):['DECODED','var(--accent)'];
-      return '<div class="mrow" data-c="'+c+'"><span class="badge" style="background:'+v[1]+'">'+v[0]+'</span><span class="mc">'+c+'</span><span class="mtt">'+esc(e?e.t:'not in the curated set — tap to decode')+'</span></div>';}).join('');
+      return '<button type="button" class="mrow" data-c="'+c+'"><span class="badge" style="background:'+v[1]+'">'+v[0]+'</span><span class="mc">'+c+'</span><span class="mtt">'+esc(e?e.t:'not in the curated set — tap to decode')+'</span></button>';}).join('');
   const ins=synth(known);
   let synthHtml='';
   if(ins.length){
@@ -303,7 +365,7 @@ function multiCard(codes){
   }
   const sub=known.length+' decoded'+(unknown.length?' · '+unknown.length+' structural':'')+' · worst severity: '+ws[0];
   return '<div class="card"><div class="mhead" style="border-left:5px solid '+ws[1]+';padding-left:18px"><div class="mt">'+codes.length+' codes — the combined picture</div><div class="ms">'+sub+'</div></div>'+
-    synthHtml+'<div style="margin-top:10px">'+rows+'</div><div style="padding:12px 22px 18px;color:var(--faint);font-size:12px">Tap any code above for its full breakdown, cost & what to check.</div></div>';
+    triage+synthHtml+'<div style="margin-top:10px">'+rows+'</div><div style="padding:12px 22px 18px;color:var(--faint);font-size:12px">Tap any code above for its full breakdown, cost & what to check.</div></div>';
 }
 
 function renderSearch(term){
@@ -317,34 +379,40 @@ function renderSearch(term){
   }).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]).slice(0,14);
   const _m=mfrSearch(t);
   if(!scored.length && !_m.length){ out.innerHTML='<div class="miss">No match for &ldquo;'+esc(term)+'&rdquo;. Try a symptom like <b>rough idle</b> or <b>won\'t start</b> — or type a full code like <b>P0123</b> and it\'ll decode.</div>'; return; }
-  let _h = scored.length?('<div class="lbl" style="text-align:left;margin-left:2px">Best matches for your symptom</div><div class="list">'+scored.map(([c,e])=>{const v=SEV[e.s]||SEV.caution;return '<div class="row" data-c="'+c+'"><span class="dot" style="background:'+v[1]+'"></span><span class="c">'+c+'</span><span class="t">'+esc(e.t)+'</span></div>';}).join('')+'</div>'):'';
-  if(_m.length){ _h+='<div class="lbl" style="text-align:left;margin-left:2px">Manufacturer-specific matches'+(MAKE?' · '+esc(brandName(MAKE)):'')+'</div><div class="list">'+_m.map(([c,b,e])=>{const v=SEV[e.s]||SEV.caution;return '<div class="row" data-mfr="'+c+'|'+b+'"><span class="dot" style="background:'+v[1]+'"></span><span class="c">'+c+'</span><span class="t">'+esc(e.t)+' <span style="color:var(--faint)">· '+esc(brandName(b))+'</span></span></div>';}).join('')+'</div>'; }
+  let _h = scored.length?('<div class="lbl" style="text-align:left;margin-left:2px">Best matches for your symptom</div><div class="list">'+scored.map(([c,e])=>{const v=SEV[e.s]||SEV.caution;return '<button type="button" class="row" data-c="'+c+'"><span class="dot" style="background:'+v[1]+'"></span><span class="c">'+c+'</span><span class="t">'+esc(e.t)+'</span></button>';}).join('')+'</div>'):'';
+  if(_m.length){ _h+='<div class="lbl" style="text-align:left;margin-left:2px">Manufacturer-specific matches'+(MAKE?' · '+esc(brandName(MAKE)):'')+'</div><div class="list">'+_m.map(([c,b,e])=>{const v=SEV[e.s]||SEV.caution;return '<button type="button" class="row" data-mfr="'+c+'|'+b+'"><span class="dot" style="background:'+v[1]+'"></span><span class="c">'+c+'</span><span class="t">'+esc(e.t)+' <span style="color:var(--faint)">· '+esc(brandName(b))+'</span></span></button>';}).join('')+'</div>'; }
   out.innerHTML=_h;
   bindRows();
 }
 function bindRows(){ out.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{const c=el.getAttribute('data-c');q.value=c;route(c);}); out.querySelectorAll('[data-mfr]').forEach(el=>el.onclick=()=>{const p=el.getAttribute('data-mfr').split('|');out.innerHTML=mfrDetail(p[0],p[1]);bindRows();window.scrollTo({top:0,behavior:'smooth'});}); }
 
-function route(val){
+function route(val,opts){
+  const push=!opts||opts.push!==false; // committed views push a history entry; typing/boot/back only replace
   const raw=(val==null?q.value:val).trim();
   if(!raw){ out.innerHTML=''; if(location.hash) history.replaceState(null,'','#'); return; }
-  if(location.hash.slice(1)!==encodeURIComponent(raw)) history.replaceState(null,'','#'+encodeURIComponent(raw));
+  if(location.hash.slice(1)!==encodeURIComponent(raw)){ if(push) history.pushState(null,'','#'+encodeURIComponent(raw)); else history.replaceState(null,'','#'+encodeURIComponent(raw)); }
   const codes=findCodes(raw);
-  if(codes.length>=2){ out.innerHTML=multiCard(codes); bindRows(); window.scrollTo({top:0,behavior:'smooth'}); return; }
-  if(codes.length===1 && isCode(raw.toUpperCase())){ out.innerHTML=renderCode(raw.toUpperCase()); bindRows(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(codes.length>=2){ out.innerHTML=multiCard(codes); bindRows(); addRecent(codes.join(' ')); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(codes.length===1 && (isCode(raw.toUpperCase()) || raw.toUpperCase().split(/\s+/).every(t=>t===codes[0]))){ out.innerHTML=renderCode(codes[0]); bindRows(); addRecent(codes[0]); window.scrollTo({top:0,behavior:'smooth'}); return; }
   if(/^[PBCU][0-3]/i.test(raw) && raw.length<=5 && !raw.includes(' ')){ out.innerHTML='<div class="miss">That doesn\'t look like a full OBD-II code yet. Codes look like <b>P0420</b>, <b>C1201</b>, <b>U0100</b> — a letter then four characters.</div>'; return; }
   renderSearch(raw);
 }
 
-q.addEventListener('input',()=>route());
-window.addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==q.value){q.value=h;route(h);}});
+q.addEventListener('input',()=>route(null,{push:false})); // no history spam while typing
+q.addEventListener('keydown',(e)=>{ if(e.key==='Enter') route(null,{push:true}); });
+window.addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==q.value){q.value=h;route(h,{push:false});}});
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details.tech').forEach(d=>d.setAttribute('open','')));
 const boot=decodeURIComponent(location.hash.slice(1));
-if(boot){ q.value=boot; route(boot); }
-q.focus();
+if(boot){ q.value=boot; route(boot,{push:false}); }
+if(window.matchMedia&&matchMedia('(pointer:fine)').matches) q.focus(); // don't pop the on-screen keyboard on touch devices
 
-(function(){var sel=document.getElementById('make');MFRBRANDS.forEach(function(b){var o=document.createElement('option');o.value=b;o.textContent=BRANDLABEL[b]||b;sel.appendChild(o);});sel.onchange=function(){MAKE=sel.value;if(q.value)route(q.value);};})();
-window.CODEWISE={ db:DTC, mfr:MFR, brands:MFRBRANDS, anatomy, synth, lookup:c=>DTC[c.toUpperCase()]||null, mlookup:(c,b)=>{const m=MFR[(c||'').toUpperCase()];return m?(b?m[b.toUpperCase()]:m):null;}, count:Object.keys(DTC).length+Object.keys(MFR).length };
+(function(){var sel=document.getElementById('make');MFRBRANDS.forEach(function(b){var o=document.createElement('option');o.value=b;o.textContent=BRANDLABEL[b]||b;sel.appendChild(o);});
+try{var saved=localStorage.getItem('codewise.make');if(saved&&MFRBRANDS.indexOf(saved)>=0){sel.value=saved;MAKE=saved;}}catch(e){}
+sel.onchange=function(){MAKE=sel.value;try{localStorage.setItem('codewise.make',MAKE);}catch(e){} if(q.value)route(q.value,{push:false});};})();
+window.CODEWISE={ db:DTC, mfr:MFR, brands:MFRBRANDS, anatomy, synth, lookup:c=>DTC[c.toUpperCase()]||null, mlookup:(c,b)=>{const m=MFR[(c||'').toUpperCase()];return m?(b?m[b.toUpperCase()]:m):null;}, count:TOTALCODES };
 window.__ready=true;
 </script>
+<script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 <link rel="canonical" href="https://thefinalmilkman.github.io/zero/codewise/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
